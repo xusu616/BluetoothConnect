@@ -11,8 +11,8 @@ android {
         applicationId "com.xvsu.bluetoothconnect"
         minSdkVersion 28
         targetSdkVersion 33
-        versionCode 17
-        versionName "2.8"
+        versionCode 18
+        versionName "2.8.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
