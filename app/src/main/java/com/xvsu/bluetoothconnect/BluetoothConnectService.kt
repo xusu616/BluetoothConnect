@@ -9,7 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Binder
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -51,7 +53,19 @@ class BluetoothConnectService: Service() {
                         bthid = proxy as BluetoothHidDevice
                         println("--- got hid proxy object ")
                         val btcallback = BluetoothCallback(this@BluetoothConnectService, bthid, btAdapter, TARGET_DEVICE_NAME)
-                        bthid.registerApp(sdpRecord, null, qosOut, { it.run() }, btcallback)
+                        val registrationRequested = bthid.registerApp(sdpRecord, null, qosOut, { it.run() }, btcallback)
+                        if (!registrationRequested) {
+                            // HID 只能由一个应用注册；系统拒绝时不会提供具体失败原因。
+                            Log.e("BluetoothConnectService", "HID registration request rejected")
+                            Handler(Looper.getMainLooper()).post {
+                                Toast.makeText(
+                                    this@BluetoothConnectService,
+                                    R.string.hid_registration_failed,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            return
+                        }
 //                            bthid.registerApp(
 //                                    Constants.SDP_RECORD, null, Constants.QOS_OUT, Executor { obj: Runnable -> obj.run() }, btcallback
 //                            )
